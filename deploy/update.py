@@ -162,7 +162,7 @@ def update():
         home = Path(temporary)
         os.chown(home, uid.pw_uid, uid.pw_gid)
         checkout = home / 'source'
-        as_builder(home, home, ['/usr/bin/git', 'clone', '--depth', '1', '--single-branch',
+        as_builder(home, home, ['/usr/bin/git', '-c', 'http.followRedirects=false', 'clone', '--depth', '1', '--single-branch',
                                 '--branch', config['branch'], '--', url, str(checkout)], timeout=180)
         commit = as_builder(home, checkout, ['/usr/bin/git', 'rev-parse', 'HEAD'],
                             text=True, stdout=subprocess.PIPE, timeout=20).stdout.strip()

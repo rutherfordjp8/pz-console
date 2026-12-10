@@ -59,14 +59,22 @@ ssh -N -o ExitOnForwardFailure=yes -L 8080:127.0.0.1:8080 patrick@192.168.1.50
 
 ### Updates from a public GitHub repository
 
-After the first manual publish, configure the repository and branch on Debian. Use a branch whose writers you trust to publish server code.
+To bootstrap GitHub updates on an already configured Debian host, publish once from a clone. Use a branch whose writers you trust to publish server code.
 
 ```sh
 sudo apt install git
-sudo /usr/bin/python3 -I /opt/pz-console/updater.py configure OWNER/REPO --branch main
+git clone https://github.com/rutherfordjp8/pz-console.git ~/pz-console-github
+cd ~/pz-console-github &&
+  npm ci &&
+  npm test &&
+  sh deploy/publish-local.sh &&
+  sudo /usr/bin/python3 -I /opt/pz-console/updater.py configure rutherfordjp8/pz-console --branch main &&
+  sudo systemctl restart pz-console.service
 ```
 
-Open **Updates**, choose **Check GitHub**, and install the update when ready. Each pushed commit has a unique revision. The dashboard displays the first 12 characters of the running commit and links to the latest checked commit. A build copied with rsync appears as **Local build** until a GitHub update is installed.
+For a fork, use its clone URL and repository name.
+
+Open **Updates**, choose **Check GitHub**, and install the update when ready. Each pushed commit has a unique revision. The dashboard displays the first 12 characters of the running commit and links to the latest checked commit. A build from a clean checkout is stamped with its commit. A build copied with rsync appears as **Local build** until a GitHub update is installed.
 
 The update service clones the configured branch with a separate build account, builds and tests it, and switches the application to the finished release. It restarts the dashboard and reverts to the previous application if the dashboard fails its startup check. Sign in again after the dashboard restarts. Game instances continue running with the launcher they started with. Sudo rules, systemd units, and the root updater itself are refreshed through the manual publish steps above. Credentials, instance registration, and game files stay on Debian.
 
