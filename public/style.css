@@ -587,7 +587,8 @@ dialog::backdrop {
 #schedule-form label,
 #restore-form label,
 #announce-form label,
-#allowlist-form label {
+#allowlist-form label,
+#player-permissions-form label {
   margin-bottom: .55rem;
 }
 

@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { activity, activityFor } from './activity.js';
-import { diagnostics, gameArgument, playerReport, Schedules, type Job } from './operations.js';
+import { diagnostics, gameArgument, playerAccessCommand, playerReport, Schedules, type Job } from './operations.js';
 import { configuredSource, installedVersion, latestCommit, updateProgress } from './updates.js';
 import { lanSubnet } from './lan.js';
 import { hostResources, instanceResources } from './resources.js';
@@ -252,6 +252,13 @@ function players(name: string) {
 
 async function playerAction(name: string, input: Record<string, unknown>) {
   const action = input.action;
+  if (action === 'access-level') {
+    if (input.confirmation !== name) throw new Error('Confirm the selected instance name');
+    const { command, detail } = playerAccessCommand(input.player, input.level);
+    await fileOperation(name, { action: 'consoleCommand', command });
+    activity(name, 'change player access level', 'sent to game console', detail, username);
+    return { sent: true };
+  }
   if (action !== 'announce' && action !== 'kick' && action !== 'ban' && action !== 'allow' && action !== 'unallow'
     && action !== 'create-account') throw new Error('Unknown player action');
   const target = action === 'announce' ? undefined : gameArgument(input.player, 64);

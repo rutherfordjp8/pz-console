@@ -31,6 +31,17 @@ export function gameArgument(input: unknown, limit = 160) {
   return '"' + input.trim() + '"';
 }
 
+const accessLevels = new Set(['user', 'priority', 'observer', 'gm', 'moderator', 'admin']);
+
+export function playerAccessCommand(player: unknown, level: unknown) {
+  if (typeof level !== 'string' || !accessLevels.has(level)) throw new Error('Choose a supported game access level');
+  const target = gameArgument(player, 64);
+  return {
+    command: 'setaccesslevel ' + target + ' "' + level + '"',
+    detail: target + ' → ' + level,
+  };
+}
+
 export function diagnostics(lines: string[]) {
   const relevant = [];
   for (const line of lines) {

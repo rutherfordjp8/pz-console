@@ -126,7 +126,11 @@
         <h3>Scheduled work</h3><ul id="jobs-list" class="maintenance-list"></ul>
       </section>
       <section id="players" class="panel tab" hidden>
-        <div class="section-heading"><h2>Players</h2><button class="secondary" id="refresh-players">Refresh</button></div>
+        <div class="section-heading"><h2>Players</h2>
+          <div class="actions">
+            <button class="secondary" id="change-player-permissions">Change permissions</button>
+            <button class="secondary" id="refresh-players">Refresh</button>
+          </div></div>
         <p id="player-count" role="status"></p><ul id="online-players" class="maintenance-list"></ul>
         <div class="maintenance-grid">
           <form id="announce-form">
@@ -216,6 +220,29 @@
       </section>
     </div>
     <dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-text"></p><pre id="confirm-preview" hidden></pre><div class="actions"><button value="cancel" class="secondary" autofocus>Cancel</button><button id="confirm-action" value="yes">Confirm</button></div></form></dialog>
+    <dialog id="player-permissions-dialog" aria-labelledby="player-permissions-title">
+      <div class="section-heading">
+        <h2 id="player-permissions-title">Change game permissions</h2>
+        <form method="dialog"><button class="secondary">Close</button></form>
+      </div>
+      <p id="player-permissions-instance" class="mod-note"></p>
+      <form id="player-permissions-form">
+        <label>Game username<input name="player" required maxlength="64" autocomplete="off"></label>
+        <label>Access level
+          <select name="level" required aria-describedby="player-level-help">
+            <option value="">Select a role</option>
+            <option value="user">Player</option>
+            <option value="priority">Priority player</option>
+            <option value="observer">Observer</option>
+            <option value="gm">Game master</option>
+            <option value="moderator">Moderator</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <p id="player-level-help" class="mod-note"></p>
+        <button>Review change</button>
+      </form>
+    </dialog>
     <dialog id="restore-dialog">
       <div class="section-heading"><h2>Restore into a test server</h2><form method="dialog"><button class="secondary">Close</button></form></div>
       <p id="restore-source"></p>

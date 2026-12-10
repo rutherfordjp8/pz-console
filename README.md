@@ -162,7 +162,9 @@ In **Server mods**, **Preview mod changes** compares the queued configuration wi
 
 **Operations → Game console** shows **Ready to join** after the startup marker and highlights relevant Workshop, version, Lua checksum, and startup errors from the journal.
 
-In **Players**, refresh the current roster, send announcements, kick or ban players, and manage the allowlist. **Allow online user** uses the game's command for an online player. **Create account** registers a user with a password. The dashboard records the signed-in account and the action. Check **Game console** for the game's response. These controls and the empty-server check require a launch with the console-enabled systemd unit.
+In **Players**, refresh the current roster, send announcements, kick or ban players, manage the allowlist, and use **Change permissions** to assign a built-in game role. Choose **Player** to remove elevated access. [Build 42 access levels](https://loafhosts.com/guides/project-zomboid-access-levels/)
+
+**Allow online user** uses the game's command for an online player. **Create account** registers a user with a password. The dashboard records the signed-in account and the action. Check **Game console** for the game's response. These controls and the empty-server check require a launch with the console-enabled systemd unit.
 
 ## Monitor resources and check for host sleep
 

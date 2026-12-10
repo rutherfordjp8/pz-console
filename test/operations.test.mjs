@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { diagnostics, gameArgument, playerReport, Schedules } from '../dist/operations.js';
+import { diagnostics, gameArgument, playerAccessCommand, playerReport, Schedules } from '../dist/operations.js';
 
 test('requires an explicit player count and extracts names from the game response', () => {
   assert.equal(playerReport(['Chat: x: Players connected (0):']), null);
@@ -12,6 +12,17 @@ test('requires an explicit player count and extracts names from the game respons
     { count: 2, names: ['alice', 'bob'] });
   assert.throws(() => gameArgument('user" -ip'), /quotes/);
   assert.equal(gameArgument('User Name'), '"User Name"');
+});
+
+test('builds a scoped game permission command for each built-in access level', () => {
+  for (const level of ['user', 'priority', 'observer', 'gm', 'moderator', 'admin']) {
+    const result = playerAccessCommand('Player Name', level);
+    assert.equal(result.command, 'setaccesslevel "Player Name" "' + level + '"');
+    assert.equal(result.detail, '"Player Name" → ' + level);
+  }
+  assert.throws(() => playerAccessCommand('Alice', 'admin\nplayers'), /supported game access level/);
+  assert.throws(() => playerAccessCommand('Alice', 'overseer'), /supported game access level/);
+  assert.throws(() => playerAccessCommand('Alice" moderator', 'user'), /quotes/);
 });
 
 test('classifies Workshop ID, version, and Lua checksum evidence', () => {

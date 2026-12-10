@@ -28,6 +28,7 @@ const orderRequests = new Set();
 let modActivity = {};
 const featureRequests = new Map();
 let restoreSelection;
+let permissionsInstance;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -69,6 +70,7 @@ function showLogin() {
   $('confirm').close();
   $('create-dialog').close();
   $('restore-dialog').close();
+  $('player-permissions-dialog').close();
   $('login').hidden = false;
   $('dashboard').hidden = true;
   $('logout').hidden = true;
@@ -121,7 +123,10 @@ function list(target, items, fallback = '') {
 }
 
 async function select(name) {
-  if (name !== selected) resetConsole();
+  if (name !== selected) {
+    resetConsole();
+    $('player-permissions-dialog').close();
+  }
   selected = name;
   if (tab === 'game-console') void refreshConsole();
   $('instance').value = name;
@@ -1445,6 +1450,10 @@ function renderPlayers(report) {
       button.onclick = () => void sendPlayerAction({ action, player });
       actions.append(button);
     }
+    const permissions = element('button', 'Change permissions', 'secondary');
+    permissions.setAttribute('aria-label', 'Change permissions for ' + player);
+    permissions.onclick = () => openPlayerPermissions(player);
+    actions.append(permissions);
     row.append(actions);
     return row;
   }));
@@ -1550,17 +1559,69 @@ $('restore-form').onsubmit = async event => {
 async function sendPlayerAction(input) {
   const name = selected;
   if (!name) return;
-  if (['kick', 'ban', 'unallow'].includes(input.action) && !await confirm(
+  if (input.action === 'access-level') {
+    if (!await confirm('Set ' + input.player + ' to ' + input.label + '?',
+      'This changes their in-game access on ' + name + '.', 'Change permissions')) return;
+  } else if (['kick', 'ban', 'unallow'].includes(input.action) && !await confirm(
     input.action + ' ' + input.player + ' on ' + name + '?', 'The command will be sent to the running game.', 'Send command')) return;
+  if (name !== selected || !session) return;
   try {
-    await api(endpoint('players', name), input);
-    message('Player command sent. See Game console for the result.');
+    const { label, ...request } = input;
+    await api(endpoint('players', name), { ...request, confirmation: name });
+    message(input.action === 'access-level'
+      ? 'Sent the ' + label + ' change for ' + input.player + '. Check Game console for the result.'
+      : 'Player command sent. See Game console for the result.');
     if (name === selected) void refreshFeature('players');
     return true;
   } catch (error) {
     message(error.message, true);
   }
 }
+
+const levelHelp = {
+  user: 'Normal player access. Use this to remove an elevated role.',
+  priority: 'The game’s priority-player role.',
+  observer: 'The game’s observer staff role.',
+  gm: 'The game master staff role.',
+  moderator: 'Staff access for moderation.',
+  admin: 'Full administration of this game server.',
+};
+
+function openPlayerPermissions(player = '') {
+  const server = instances.find(entry => entry.name === selected);
+  if (!server || server.state !== 'running') return message('Start the selected game server to change permissions.', true);
+  permissionsInstance = server.name;
+  const form = $('player-permissions-form');
+  $('player-permissions-instance').textContent = 'Server · ' + permissionsInstance;
+  form.reset();
+  form.elements.player.value = player;
+  form.elements.player.readOnly = Boolean(player);
+  $('player-level-help').textContent = 'Choose a role for this exact game username.';
+  $('player-permissions-dialog').showModal();
+  (player ? form.elements.level : form.elements.player).focus();
+}
+
+$('change-player-permissions').onclick = () => openPlayerPermissions();
+$('player-permissions-form').elements.level.onchange = event => {
+  $('player-level-help').textContent = levelHelp[event.target.value] ?? 'Choose a role for this exact game username.';
+};
+$('player-permissions-form').onsubmit = async event => {
+  event.preventDefault();
+  if (permissionsInstance !== selected) return;
+  const form = event.currentTarget;
+  const player = form.elements.player.value.trim();
+  const { value: level, selectedOptions } = form.elements.level;
+  if (!player || !Object.hasOwn(levelHelp, level)) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    if (await sendPlayerAction({ action: 'access-level', player, level, label: selectedOptions[0].textContent })) {
+      $('player-permissions-dialog').close();
+    }
+  } finally {
+    button.disabled = false;
+  }
+};
 
 $('refresh-players').onclick = () => void refreshFeature('players');
 $('announce-form').onsubmit = async event => {
