@@ -23,7 +23,7 @@
     <div id="dashboard" hidden>
       <section class="panel overview" aria-label="Server controls">
         <div class="toolbar">
-          <label class="instance">Server instance<select id="instance"></select></label>
+          <label class="instance"><span class="instance-label">Server instance <span id="selected-status" aria-hidden="true" hidden></span></span><select id="instance"></select></label>
           <div id="actions" class="actions">
             <button data-action="start">Start</button>
             <button data-action="stop" class="secondary">Stop</button>
@@ -54,10 +54,9 @@
           <button id="check-mod-updates" class="secondary" disabled>Check mod updates</button>
         </div>
         <p id="console-status" role="status">Select an instance to connect.</p>
-        <pre id="console-output" aria-label="Live game console output" tabindex="0">No console output yet.</pre>
         <form id="console-form" class="lookup">
           <label>Game command
-            <input id="console-command" list="game-commands" maxlength="1000" autocomplete="off" spellcheck="false" disabled>
+            <input id="console-command" list="game-commands" maxlength="1000" autocomplete="off" autocapitalize="none" enterkeyhint="send" spellcheck="false" disabled>
           </label>
           <datalist id="game-commands">
             <option value="help" label="List the commands available on this server"></option>
@@ -79,6 +78,7 @@
           <button id="send-console-command" disabled>Send command</button>
         </form>
         <p id="console-feedback" role="status"></p>
+        <pre id="console-output" aria-label="Live game console output" tabindex="0">No console output yet.</pre>
         <p id="build-status" class="mod-note"></p>
         <p id="operation" class="error" hidden></p>
         <div id="startup-diagnostics" hidden><h3>Startup diagnostics</h3><div id="diagnostic-lines"></div></div>
@@ -186,7 +186,7 @@
       <section id="workshop" class="panel tab" hidden>
         <div class="section-heading"><h2>Workshop explorer</h2></div>
         <form id="lookup-form" class="lookup">
-          <label>Open a Workshop item<input name="item" required placeholder="Paste a Steam Workshop URL or ID"></label>
+          <label>Open a Workshop item<input name="item" required placeholder="URL or ID" autocapitalize="none" spellcheck="false"></label>
           <button class="secondary">Open item</button>
         </form>
         <div id="modes" class="modes" aria-label="Workshop sort">
@@ -197,8 +197,8 @@
           <button data-mode="updated" aria-pressed="false">Recently updated</button>
         </div>
         <form id="search-form" class="filters">
-          <label>Search<input name="q" maxlength="120" placeholder="Search Workshop mods"></label>
-          <label>Category<select name="tag" id="categories"><option value="">All categories</option></select></label>
+          <label>Search<input name="q" type="search" maxlength="120" placeholder="Search Workshop mods" enterkeyhint="search"></label>
+          <label class="filter-category">Category<select name="tag" id="categories"><option value="">All categories</option></select></label>
           <label>Compatibility<select name="build"><option value="">Any build</option><option>Build 42</option><option>Build 41</option></select></label>
           <label id="period" hidden>Popularity period<select name="days"><option value="1">Today</option><option value="7" selected>One week</option><option value="30">One month</option><option value="90">Three months</option><option value="180">Six months</option><option value="365">One year</option><option value="-1">All time</option></select></label>
           <button>Search</button>

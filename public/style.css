@@ -25,6 +25,7 @@ main {
   max-width: 1240px;
   margin: 0 auto;
   padding: 2rem clamp(1rem,4vw,3rem) 4rem;
+  overflow-wrap: anywhere;
 }
 
 h1,h2,h3,p {
@@ -166,6 +167,10 @@ a {
   min-width: min(100%,235px);
 }
 
+#selected-status {
+  display: none;
+}
+
 .instances {
   display: flex;
   gap: .65rem;
@@ -252,6 +257,7 @@ fieldset {
   grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr));
   gap: .8rem;
   margin: 0 0 1rem;
+  min-inline-size: 0;
   padding: 1rem;
 }
 
@@ -364,18 +370,6 @@ dialog::backdrop {
 
 #dependencies {
   padding-left: 1.4rem;
-}
-
-@media(max-width:550px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-  .actions {
-    gap: .4rem;
-  }
-  main {
-    padding-top: 1.15rem;
-  }
 }
 
 #create-form label {
@@ -719,24 +713,6 @@ label.check-row {
   font-size: .9rem;
 }
 
-@media (max-width: 580px) {
-  .page-nav,
-  .view-nav {
-    column-gap: .25rem;
-    padding-inline: .65rem;
-  }
-
-  .page-nav a {
-    font-size: .9rem;
-    padding-inline: .55rem;
-  }
-
-  .view-nav a {
-    font-size: .85rem;
-    padding-inline: .45rem;
-  }
-}
-
 #server-journal button {
   margin-top: .6rem;
 }
@@ -754,4 +730,287 @@ label.check-row {
 
 .update-details dd {
   margin: 0;
+}
+
+@media (max-width: 620px), (pointer: coarse) {
+  button, input, select, textarea, summary {
+    min-height: 44px;
+  }
+
+  input, select, textarea {
+    font-size: 1rem;
+    max-width: 100%;
+  }
+
+  input[type=checkbox] {
+    flex: 0 0 auto;
+    min-height: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--accent);
+  }
+
+  label.check-row, #item-ids .item-mod-option, #unmapped-label {
+    min-height: 44px;
+  }
+
+  summary {
+    align-content: center;
+  }
+}
+
+@media (max-width: 620px) {
+  main {
+    padding: 1rem .75rem 2rem;
+  }
+
+  .top {
+    align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 1rem;
+  }
+
+  .top h1 {
+    font-size: clamp(1.75rem, 6.4vw, 2.25rem);
+    margin: 0;
+  }
+
+  .eyebrow {
+    font-size: .65rem;
+    letter-spacing: .1em;
+    margin-bottom: .35rem;
+  }
+
+  .top .actions {
+    display: contents;
+  }
+
+  #dashboard-version {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #logout {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .panel {
+    padding: .8rem;
+  }
+
+  .actions {
+    gap: .45rem;
+  }
+
+  button {
+    padding-inline: .65rem;
+  }
+
+  .overview .toolbar, #actions {
+    display: grid;
+  }
+
+  .overview .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #actions [data-action=cancel] {
+    grid-column: 1 / -1;
+  }
+
+  .instances {
+    display: none;
+  }
+
+  .instance-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .15rem .5rem;
+  }
+
+  #selected-status {
+    display: inline;
+  }
+
+  .page-nav, .view-nav {
+    column-gap: .25rem;
+    padding-inline: .35rem;
+  }
+
+  .page-nav {
+    margin-top: .85rem;
+  }
+
+  .page-nav a, .view-nav a {
+    font-size: .875rem;
+    padding-inline: .45rem;
+  }
+
+  pre {
+    padding: .7rem;
+  }
+
+  #console-output {
+    height: clamp(11rem, 31svh, 19rem);
+  }
+
+  .lookup, .filters {
+    display: grid;
+  }
+
+  .lookup {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters label:first-child, .filters > button {
+    grid-column: 1 / -1;
+  }
+
+  .cards, .maintenance-grid, .mod-columns, fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    flex-direction: row;
+  }
+
+  .card img {
+    flex: none;
+    width: clamp(3.25rem, 17vw, 5rem);
+    height: auto;
+    aspect-ratio: 1;
+    align-self: start;
+    margin: .65rem 0 .65rem .65rem;
+    border-radius: 5px;
+  }
+
+  .card .placeholder {
+    display: none;
+  }
+
+  .card-content {
+    padding: .65rem;
+    min-width: 0;
+  }
+
+  .card-content .actions a {
+    align-content: center;
+    min-height: 44px;
+    padding-inline: .45rem;
+  }
+
+  .resource-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .resource-card {
+    padding: .65rem;
+  }
+
+  .resource-card strong {
+    font-size: 1rem;
+  }
+
+  .resource-table th, .resource-table td {
+    font-size: .8125rem;
+    padding: .45rem .25rem;
+    vertical-align: top;
+    white-space: normal;
+  }
+
+  #settings-form > .section-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding-block: .4rem;
+  }
+
+  .setting-field :is(input, select) {
+    scroll-margin-top: 4.5rem;
+  }
+
+  dialog {
+    width: calc(100% - 1rem);
+    max-height: min(90svh, calc(100% - 1rem));
+    padding: .85rem;
+    overscroll-behavior: contain;
+  }
+
+  dialog > .section-heading {
+    position: sticky;
+    top: -.85rem;
+    background: var(--panel);
+    flex-wrap: nowrap;
+    z-index: 1;
+    padding-block: .45rem;
+  }
+
+  dialog > .section-heading h2 {
+    font-size: 1.2rem;
+  }
+
+  #item-save-actions, #item-other-actions .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .page-nav, .view-nav {
+    display: grid;
+    row-gap: 0;
+  }
+
+  .page-nav, .modes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .page-nav a, .modes button {
+    grid-column: span 2;
+  }
+
+  .page-nav a:nth-last-child(-n+2), .modes button:nth-last-child(-n+2) {
+    grid-column: span 3;
+  }
+
+  .modes {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .modes button {
+    font-size: .875rem;
+    padding-inline: .25rem;
+  }
+
+  .filter-category {
+    grid-column: 1 / -1;
+  }
+
+  #lookup-form label {
+    font-size: .85rem;
+  }
+
+  .view-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-nav a, .view-nav a {
+    justify-content: center;
+    text-align: center;
+  }
 }

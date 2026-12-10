@@ -179,12 +179,13 @@ function stateLabel(state) {
 }
 
 function renderInstances() {
-  $('instance').replaceChildren(...instances.map(({ name, state }) => {
-    const option = element('option', name + ' · ' + stateLabel(state));
-    option.value = name;
-    return option;
-  }));
-  $('instance').value = selected;
+  const picker = $('instance');
+  const labels = instances.map(({ name, state }) => name + ' · ' + stateLabel(state));
+  if (picker.length !== instances.length || instances.some(({ name }, index) =>
+    picker.options[index].value !== name || picker.options[index].text !== labels[index])) {
+    picker.replaceChildren(...instances.map(({ name }, index) => new Option(labels[index], name)));
+  }
+  if (picker.value !== selected) picker.value = selected;
   $('instances').replaceChildren(...instances.map(instance => {
     const row = element('li');
     const button = element('button', instance.name + ' · ', 'secondary');
@@ -195,6 +196,10 @@ function renderInstances() {
     return row;
   }));
   const active = instances.find(instance => instance.name === selected);
+  const status = $('selected-status');
+  status.hidden = !active;
+  status.textContent = active ? stateLabel(active.state) : '';
+  status.className = active ? 'status ' + active.state : '';
   for (const button of $('actions').querySelectorAll('[data-action]')) {
     if (button.dataset.action === 'cancel') {
       button.hidden = !active?.canCancel;
