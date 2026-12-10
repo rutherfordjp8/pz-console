@@ -82,22 +82,30 @@ function showDashboard() {
   $('login').hidden = true;
   $('dashboard').hidden = false;
   $('logout').hidden = false;
-  void refreshUpdates();
+  showTab(tabFromLocation(), false);
+  if (tab !== 'updates') void refreshUpdates();
 }
 
-function showTab(next) {
+function tabFromLocation() {
+  const view = $(location.hash.slice(1));
+  return view?.parentElement === $('dashboard') && view.classList.contains('tab') ? view.id : 'game-console';
+}
+
+function showTab(next, record = true) {
+  if (record && location.hash !== '#' + next) history.pushState(null, '', '#' + next);
   tab = next;
   const operations = operationsViews.has(next);
   if (operations) operationsTab = next;
   $('operations-nav').hidden = !operations;
-  for (const button of $('navigation').querySelectorAll('button')) {
-    const active = button.dataset.page === 'operations' ? operations : button.dataset.tab === next;
-    if (active) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
+  for (const link of $('navigation').querySelectorAll('a')) {
+    const group = link.dataset.page === 'operations';
+    if (group) link.setAttribute('href', '#' + operationsTab);
+    if (group ? operations : link.dataset.tab === next) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
-  for (const button of $('operations-nav').querySelectorAll('button')) {
-    if (button.dataset.tab === next) button.setAttribute('aria-current', 'location');
-    else button.removeAttribute('aria-current');
+  for (const link of $('operations-nav').querySelectorAll('a')) {
+    if (link.dataset.tab === next) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
   }
   for (const panel of document.querySelectorAll('#dashboard > .tab')) panel.hidden = panel.id !== next;
   if (next === 'workshop') {
@@ -453,6 +461,7 @@ function settingInput(key, value) {
 
 function renderConfig() {
   $('pending').hidden = !config;
+  $('pending').classList.toggle('has-changes', Boolean(config?.pending));
   $('pending').textContent = config?.pending ? 'Changes saved · apply with Start or Restart' : 'No changes queued';
   $('settings-form').querySelector('button').disabled = !config;
   $('fields').replaceChildren();
@@ -1273,11 +1282,19 @@ $('create-form').onsubmit = async event => {
   }
 };
 $('instance').onchange = event => void select(event.target.value);
-$('navigation').onclick = event => {
-  if (event.target.dataset.page === 'operations') showTab(operationsTab);
-  else if (event.target.dataset.tab) showTab(event.target.dataset.tab);
-};
-$('operations-nav').onclick = event => { if (event.target.dataset.tab) showTab(event.target.dataset.tab); };
+function followTab(event) {
+  const link = event.target.closest('a');
+  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showTab(link.dataset.page === 'operations' ? operationsTab : link.dataset.tab);
+}
+
+$('navigation').onclick = followTab;
+$('operations-nav').onclick = followTab;
+window.addEventListener('hashchange', () => {
+  const next = tabFromLocation();
+  if (session && next !== tab) showTab(next, false);
+});
 $('go-workshop').onclick = () => showTab('workshop');
 $('actions').onclick = event => { if (event.target.dataset.action) void control(event.target); };
 $('refresh').onclick = () => void sync().catch(error => message(error.message, true));

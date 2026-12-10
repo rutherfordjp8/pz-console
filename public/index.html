@@ -35,18 +35,18 @@
         <ul id="instances" class="instances"></ul>
         <p id="pending" class="pending" hidden></p>
       </section>
-      <nav aria-label="Dashboard pages" id="navigation">
-        <button data-page="operations" aria-current="page">Operations</button>
-        <button data-tab="settings">Settings</button>
-        <button data-tab="mods">Server mods</button>
-        <button data-tab="workshop">Workshop explorer</button>
-        <button data-tab="updates">Updates</button>
+      <nav id="navigation" class="page-nav" aria-label="Dashboard pages">
+        <a href="#game-console" data-page="operations" aria-current="page">Operations</a>
+        <a href="#settings" data-tab="settings">Settings</a>
+        <a href="#mods" data-tab="mods">Server mods</a>
+        <a href="#workshop" data-tab="workshop">Workshop explorer</a>
+        <a href="#updates" data-tab="updates">Updates</a>
       </nav>
-      <nav aria-label="Operations views" id="operations-nav" class="subnav">
-        <button data-tab="game-console" aria-current="location">Game console</button>
-        <button data-tab="players">Players</button>
-        <button data-tab="maintenance">Backups &amp; restarts</button>
-        <button data-tab="resources">Resources</button>
+      <nav id="operations-nav" class="view-nav" aria-label="Operations views">
+        <a href="#game-console" data-tab="game-console" aria-current="location">Game console</a>
+        <a href="#players" data-tab="players">Players</a>
+        <a href="#maintenance" data-tab="maintenance">Backups &amp; restarts</a>
+        <a href="#resources" data-tab="resources">Resources</a>
       </nav>
       <section id="game-console" class="panel tab">
         <div class="section-heading">
