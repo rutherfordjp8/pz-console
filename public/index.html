@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Zomboid Console</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header class="top"><div><p class="eyebrow">PROJECT ZOMBOID · BUILD 42</p><h1>Server console</h1></div><div class="actions"><small id="dashboard-version" class="mod-note" hidden></small><button id="logout" class="secondary" hidden>Sign out</button></div></header>
+    <section id="login" class="panel login" aria-labelledby="login-heading" hidden>
+      <h2 id="login-heading">Sign in</h2>
+      <form id="login-form">
+        <label>Username<input name="username" autocomplete="username" required value="admin"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Sign in</button>
+      </form>
+    </section>
+    <p id="message" role="status" hidden></p>
+    <div id="dashboard" hidden>
+      <section class="panel overview" aria-label="Server controls">
+        <div class="toolbar">
+          <label class="instance">Server instance<select id="instance"></select></label>
+          <div id="actions" class="actions">
+            <button data-action="start">Start</button>
+            <button data-action="stop" class="secondary">Stop</button>
+            <button data-action="restart" class="secondary">Restart now</button>
+            <button data-action="cancel" class="danger" hidden>Cancel startup</button>
+            <button id="new-server" class="secondary">New server</button>
+          </div>
+        </div>
+        <ul id="instances" class="instances"></ul>
+        <p id="pending" class="pending" hidden></p>
+      </section>
+      <nav aria-label="Dashboard pages" id="navigation">
+        <button data-page="operations" aria-current="page">Operations</button>
+        <button data-tab="settings">Settings</button>
+        <button data-tab="mods">Server mods</button>
+        <button data-tab="workshop">Workshop explorer</button>
+        <button data-tab="updates">Updates</button>
+      </nav>
+      <nav aria-label="Operations views" id="operations-nav" class="subnav">
+        <button data-tab="game-console" aria-current="location">Game console</button>
+        <button data-tab="players">Players</button>
+        <button data-tab="maintenance">Backups &amp; restarts</button>
+        <button data-tab="resources">Resources</button>
+      </nav>
+      <section id="game-console" class="panel tab">
+        <div class="section-heading">
+          <h2>Game console</h2>
+          <button id="check-mod-updates" class="secondary" disabled>Check mod updates</button>
+        </div>
+        <p id="console-status" role="status">Select an instance to connect.</p>
+        <pre id="console-output" aria-label="Live game console output" tabindex="0">No console output yet.</pre>
+        <form id="console-form" class="lookup">
+          <label>Game command
+            <input id="console-command" list="game-commands" maxlength="1000" autocomplete="off" spellcheck="false" disabled>
+          </label>
+          <datalist id="game-commands">
+            <option value="help" label="List the commands available on this server"></option>
+            <option value="players" label="List connected players"></option>
+            <option value="checkModsNeedUpdate" label="Check Workshop mods for updates"></option>
+            <option value="save" label="Save the world"></option>
+            <option value="showoptions" label="Show server options"></option>
+            <option value="servermsg" label="Broadcast a message"></option>
+            <option value="kickuser" label="Disconnect a player"></option>
+            <option value="banuser" label="Ban a player"></option>
+            <option value="unbanuser" label="Unban a player"></option>
+            <option value="setaccesslevel" label="Set a player's access level"></option>
+            <option value="additem" label="Give an item to a player"></option>
+            <option value="addvehicle" label="Spawn a vehicle"></option>
+            <option value="teleport" label="Teleport a player"></option>
+            <option value="teleportto" label="Teleport to coordinates"></option>
+            <option value="reloadoptions" label="Reload server options"></option>
+          </datalist>
+          <button id="send-console-command" disabled>Send command</button>
+        </form>
+        <p id="console-feedback" role="status"></p>
+        <p id="build-status" class="mod-note"></p>
+        <p id="operation" class="error" hidden></p>
+        <div id="startup-diagnostics" hidden><h3>Startup diagnostics</h3><div id="diagnostic-lines"></div></div>
+        <details id="problems" hidden><summary>Recent errors</summary><pre id="issues"></pre></details>
+        <details id="downloads" hidden><summary>Workshop downloads</summary><pre id="workshop-log"></pre></details>
+        <details id="server-journal">
+          <summary>Server journal</summary>
+          <button id="refresh" class="secondary">Refresh journal</button>
+          <pre id="journal" aria-label="Recent server output" tabindex="0"></pre>
+        </details>
+        <details id="activity-panel" hidden><summary>Dashboard activity</summary><pre id="activity" tabindex="0"></pre></details>
+      </section>
+      <section id="resources" class="panel tab" hidden>
+        <div class="section-heading"><h2>Host resources</h2><button id="resources-refresh" class="secondary">Refresh</button></div>
+        <p id="resources-status" role="status">Waiting for a sample.</p>
+        <div id="resource-cards" class="resource-cards"></div>
+        <p id="suspend-status" hidden></p>
+        <h3>Game instances</h3>
+        <div class="resource-table">
+          <table>
+            <thead><tr><th scope="col">Instance</th><th scope="col">Status</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">Tasks</th></tr></thead>
+            <tbody id="resource-instances"></tbody>
+          </table>
+        </div>
+        <p class="resource-note">For a game instance, 100% CPU means one fully used logical core.</p>
+      </section>
+      <section id="maintenance" class="panel tab" hidden>
+        <div class="section-heading"><h2>Backups and restarts</h2><button class="secondary" id="backup-now">Back up now</button></div>
+        <p id="last-backup" role="status"></p>
+        <div class="maintenance-grid">
+          <div><h3>Backups</h3><ul id="backup-list" class="maintenance-list"></ul></div>
+          <div>
+            <h3>Schedule maintenance</h3>
+            <form id="schedule-form">
+              <label>Operation<select name="kind"><option value="backup">Backup</option><option value="restart">Restart</option></select></label>
+              <label>Earliest start<input type="datetime-local" name="time"></label>
+              <label id="schedule-repeat-label">Repeat backup every (hours)<input type="number" name="repeat" min="0" max="720" value="0"></label>
+              <label id="schedule-countdown-label" hidden>In-game countdown (seconds)<input type="number" name="countdown" min="0" max="900" value="60"></label>
+              <label class="check-row"><input type="checkbox" name="empty" checked> Wait until there are no players online</label>
+              <p class="mod-note">A scheduled backup stops a running instance and starts it again. Queued edits apply on that launch.</p>
+              <button>Schedule</button>
+            </form>
+          </div>
+        </div>
+        <h3>Scheduled work</h3><ul id="jobs-list" class="maintenance-list"></ul>
+      </section>
+      <section id="players" class="panel tab" hidden>
+        <div class="section-heading"><h2>Players</h2><button class="secondary" id="refresh-players">Refresh</button></div>
+        <p id="player-count" role="status"></p><ul id="online-players" class="maintenance-list"></ul>
+        <div class="maintenance-grid">
+          <form id="announce-form">
+            <h3>Announce</h3><label>Message to all players<input name="message" maxlength="160" required></label><button>Send announcement</button>
+          </form>
+          <form id="allowlist-form">
+            <h3>Allowlist</h3>
+            <label>Username<input name="player" required maxlength="64"></label>
+            <label>Password for a new account<input name="password" type="password" maxlength="64" autocomplete="new-password"></label>
+            <div class="actions"><button value="allow">Allow online user</button><button value="create-account">Create account</button><button class="secondary" value="unallow">Remove from allowlist</button></div>
+          </form>
+        </div>
+      </section>
+      <section id="settings" class="panel tab" hidden>
+        <form id="settings-form">
+          <div class="section-heading"><h2>Settings</h2><button>Save changes</button></div>
+          <div id="fields"></div>
+          <details id="setting-diff" hidden open><summary>Changes before saving</summary><pre id="setting-diff-lines"></pre></details>
+        </form>
+        <h3>Configuration history</h3>
+        <div id="config-history"></div>
+      </section>
+      <section id="mods" class="panel tab" hidden>
+        <div class="section-heading"><h2>Server mods</h2><button id="go-workshop" class="secondary">Explore Workshop</button></div>
+        <details id="mod-preview"><summary>Preview mod changes</summary><pre id="mod-preview-lines"></pre><div id="mod-failures" hidden><h3>Recent mod failures</h3><pre id="mod-failure-lines"></pre></div></details>
+        <p id="active-mod-legend" class="mod-note" hidden><span class="active-mod-mark" aria-hidden="true">✓</span> Enabled in the running configuration</p>
+        <div class="mod-columns">
+          <div><h3>Configured Workshop items</h3><ul id="configured" class="workshop-items"></ul></div>
+          <div>
+            <h3>Load order for next start</h3>
+            <p id="order-status" class="mod-note" role="status"></p>
+            <ol id="mod-order" class="editable-order"></ol>
+            <div id="order-actions" class="actions" hidden>
+              <button id="suggest-order" class="secondary">Suggest load order</button>
+              <button id="save-order" disabled>Save load order</button>
+              <button id="reset-order" class="secondary" disabled>Reset</button>
+            </div>
+            <p id="order-suggestion-status" class="mod-note" role="status" hidden></p>
+            <details id="order-suggestion-details" hidden>
+              <summary>Load-order notes</summary>
+              <ul id="order-suggestion-notes"></ul>
+            </details>
+            <h3 class="map-order-heading">Map order</h3><ol id="map-order"></ol>
+          </div>
+          <div>
+            <h3>Load order at last successful start</h3>
+            <p id="applied" class="mod-note"></p><ol id="applied-mods"></ol>
+            <h3 id="applied-workshop-heading" hidden>Workshop items at last start</h3>
+            <ul id="applied-workshop" class="workshop-items"></ul>
+          </div>
+        </div>
+      </section>
+      <section id="workshop" class="panel tab" hidden>
+        <div class="section-heading"><h2>Workshop explorer</h2></div>
+        <form id="lookup-form" class="lookup">
+          <label>Open a Workshop item<input name="item" required placeholder="Paste a Steam Workshop URL or ID"></label>
+          <button class="secondary">Open item</button>
+        </form>
+        <div id="modes" class="modes" aria-label="Workshop sort">
+          <button data-mode="featured" aria-pressed="true">Featured</button>
+          <button data-mode="popular" aria-pressed="false">Popular</button>
+          <button data-mode="rated" aria-pressed="false">Top rated</button>
+          <button data-mode="recent" aria-pressed="false">Newest</button>
+          <button data-mode="updated" aria-pressed="false">Recently updated</button>
+        </div>
+        <form id="search-form" class="filters">
+          <label>Search<input name="q" maxlength="120" placeholder="Search Workshop mods"></label>
+          <label>Category<select name="tag" id="categories"><option value="">All categories</option></select></label>
+          <label>Compatibility<select name="build"><option value="">Any build</option><option>Build 42</option><option>Build 41</option></select></label>
+          <label id="period" hidden>Popularity period<select name="days"><option value="1">Today</option><option value="7" selected>One week</option><option value="30">One month</option><option value="90">Three months</option><option value="180">Six months</option><option value="365">One year</option><option value="-1">All time</option></select></label>
+          <button>Search</button>
+        </form>
+        <p id="results-status" role="status"></p>
+        <div id="results" class="cards"></div>
+        <div class="pagination"><button id="previous" class="secondary" disabled>Previous</button><span id="page"></span><button id="next" class="secondary" disabled>Next</button></div>
+      </section>
+      <section id="updates" class="panel tab" hidden>
+        <div class="section-heading"><h2>Dashboard updates</h2><button id="check-updates" class="secondary" disabled>Check GitHub</button></div>
+        <dl class="update-details">
+          <dt>Running version</dt><dd id="installed-version"></dd>
+          <dt>GitHub branch</dt><dd id="update-source"></dd>
+          <dt id="latest-version-label" hidden>Latest checked commit</dt><dd id="latest-version" hidden></dd>
+        </dl>
+        <p id="update-feedback" role="status"></p>
+        <p id="update-progress" class="mod-note"></p>
+        <button id="apply-update" hidden>Install dashboard update</button>
+      </section>
+    </div>
+    <dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-text"></p><pre id="confirm-preview" hidden></pre><div class="actions"><button value="cancel" class="secondary" autofocus>Cancel</button><button id="confirm-action" value="yes">Confirm</button></div></form></dialog>
+    <dialog id="restore-dialog">
+      <div class="section-heading"><h2>Restore into a test server</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+      <p id="restore-source"></p>
+      <form id="restore-form">
+        <label>New server name<input name="name" required maxlength="40" pattern="[a-z0-9][a-z0-9\-]{0,39}"></label>
+        <label>Game port<input type="number" name="port" min="1024" max="65535" value="17261" required></label>
+        <label>Game UDP port<input type="number" name="udpPort" min="1024" max="65535" value="17262" required></label>
+        <p id="restore-feedback" role="status"></p>
+        <button>Create test server</button>
+      </form>
+    </dialog>
+    <dialog id="create-dialog">
+      <div class="section-heading"><h2>New server</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+      <form id="create-form">
+        <label>Server name<input name="name" required maxlength="40" pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="pz-scratch-a"></label>
+        <label>Game port<input name="port" type="number" required min="1024" max="65535" value="17261"></label>
+        <label>Game UDP port<input name="udpPort" type="number" required min="1024" max="65535" value="17262"></label>
+        <label>Game admin password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label>
+        <p>The new server gets its own installation and a fresh world. You can start it after creation.</p>
+        <p id="create-status" role="status"></p>
+        <button>Create server</button>
+      </form>
+    </dialog>
+    <dialog id="item-dialog">
+      <div class="section-heading"><h2 id="item-title">Workshop item</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+      <small id="item-id" class="workshop-id"></small>
+      <p id="item-meta"></p><p id="item-notice" role="status"></p>
+      <div id="item-details" hidden>
+        <div class="section-heading item-section-heading"><h3>In-game mods to enable</h3><button id="select-item-mods" class="secondary" hidden>Select all</button></div>
+        <div id="item-ids"></div>
+        <details id="manual-mod-ids"><summary>Enter mod IDs manually</summary>
+          <label>One in-game mod ID per line<textarea id="extra-ids" rows="2"></textarea></label>
+        </details>
+        <h3>Required Workshop items</h3><ul id="dependencies"></ul>
+        <p id="item-plan" role="status"></p>
+        <div id="item-save-actions" class="actions">
+          <button id="save-item" data-mod-action="configure">Queue download and enable</button>
+          <button id="download-item" data-mod-action="install" class="secondary">Queue download only</button>
+        </div>
+        <details id="item-other-actions"><summary>Removal and cache</summary>
+          <label id="unmapped-label" hidden><input id="unmapped" type="checkbox"> This item has no enabled in-game IDs to remove</label>
+          <div class="actions">
+            <button id="remove-item" data-mod-action="remove" class="danger">Queue removal from server</button>
+            <button id="clear-item-cache" data-mod-action="cache" class="secondary">Delete cached files</button>
+          </div>
+        </details>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

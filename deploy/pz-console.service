@@ -1,0 +1,24 @@
+[Unit]
+Description=Project Zomboid admin console
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pz-console
+Group=pz-console
+WorkingDirectory=/opt/pz-console/app
+EnvironmentFile=/etc/pz-console/dashboard.env
+EnvironmentFile=-/etc/pz-console/lan.env
+ExecStart=/usr/bin/node /opt/pz-console/app/dist/server.js
+Restart=on-failure
+UMask=0077
+PrivateTmp=true
+LogsDirectory=pz-console
+StateDirectory=pz-console
+Environment=PZ_SCHEDULE_FILE=/var/lib/pz-console/schedules.json
+Environment=PZ_ACTIVITY_LOG=/var/log/pz-console/activity.log
+ProtectSystem=full
+ReadWritePaths=/etc/pz-console /etc/sudoers.d
+
+[Install]
+WantedBy=multi-user.target

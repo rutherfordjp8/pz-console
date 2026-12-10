@@ -1,0 +1,12 @@
+{
+  "name": "pz-console",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "npm run build && node --test test/*.test.mjs && python3 -m unittest discover -s test"
+  },
+  "devDependencies": {"@types/node": "^22.0.0", "typescript": "^5.8.0"}
+}

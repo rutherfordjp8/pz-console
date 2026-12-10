@@ -1,0 +1,23 @@
+[Unit]
+Description=Project Zomboid dedicated server (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+User=patrick
+RuntimeDirectory=zomboid-%i
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/python3 /opt/pz-console/app/deploy/pz-instance.py serve %i
+TimeoutStartSec=30min
+TimeoutStopSec=5min
+KillMode=mixed
+Restart=no
+CPUAccounting=true
+MemoryAccounting=true
+TasksAccounting=true
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
